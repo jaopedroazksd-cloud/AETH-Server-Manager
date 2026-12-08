@@ -53,7 +53,7 @@ async function setupGuild(guild) {
       created.categories++; track.run(guild.id, "category", category.id);
     }
     for (const [name, kind] of group.channels) {
-      if (guild.channels.cache.some(c => c.parentId === category.id && c.name === name)) continue;
+      const existingChannel = guild.channels.cache.find(c => c.parentId === category.id && c.name === name);
       const roleGate = {
         "💎・cliente-iniciante": "💎 Cliente Iniciante",
         "🥈・cliente-bronze": "🥈 Cliente Bronze",
