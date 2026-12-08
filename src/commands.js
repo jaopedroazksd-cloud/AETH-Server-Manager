@@ -2,6 +2,7 @@ const { SlashCommandBuilder, PermissionFlagsBits } = require("discord.js");
 
 module.exports = [
   new SlashCommandBuilder().setName("setup").setDescription("Monta a estrutura inicial completa da AETH").setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
+  new SlashCommandBuilder().setName("undo").setDescription("Desfaz a estrutura criada pelo /setup (com confirmação)").setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
   new SlashCommandBuilder().setName("painel").setDescription("Publica os painéis oficiais da AETH").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
   new SlashCommandBuilder().setName("ticket").setDescription("Abre um atendimento privado").addStringOption(o => o.setName("tipo").setDescription("Tipo de atendimento").setRequired(true).addChoices(
     { name: "Suporte", value: "suporte" }, { name: "Compra", value: "compra" }, { name: "Orçamento", value: "orcamento" }, { name: "Denúncia", value: "denuncia" }, { name: "Parceria", value: "parceria" }
