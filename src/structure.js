@@ -51,6 +51,11 @@ async function setupGuild(guild) {
       ] : [];
       category = await guild.channels.create({ name: group.name, type: ChannelType.GuildCategory, permissionOverwrites });
       created.categories++; track.run(guild.id, "category", category.id);
+    } else if (group.staff) {
+      await category.permissionOverwrites.set([
+        { id: everyone.id, deny: [PermissionFlagsBits.ViewChannel] },
+        ...staffRoles.map(r => ({ id: r.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory] }))
+      ], "Atualizar acesso da equipe AETH");
     }
     for (const [name, kind] of group.channels) {
       const existingChannel = guild.channels.cache.find(c => c.parentId === category.id && c.name === name);
