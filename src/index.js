@@ -29,13 +29,27 @@ async function publishPanels(guild) {
    new ButtonBuilder().setCustomId("aeth_ticket:parceria").setLabel("Parceria").setEmoji("🤝").setStyle(ButtonStyle.Secondary)
   )] }]
  ];
+ const result = { published: 0, updated: 0, missing: [], failed: [] };
  for (const [name,key,payload] of definitions) {
-  const channel = await getChannel(guild,name); if (!channel) continue;
-  const saved = db.prepare("SELECT value FROM settings WHERE guild_id=? AND key=?").get(guild.id,"panel:"+key);
-  if (saved && await channel.messages.fetch(saved.value).catch(()=>null)) continue;
-  const msg = await channel.send(payload);
-  db.prepare("INSERT INTO settings(guild_id,key,value) VALUES(?,?,?) ON CONFLICT(guild_id,key) DO UPDATE SET value=excluded.value").run(guild.id,"panel:"+key,msg.id);
+  const channel = await getChannel(guild,name);
+  if (!channel) { result.missing.push(name); continue; }
+  try {
+   const saved = db.prepare("SELECT value FROM settings WHERE guild_id=? AND key=?").get(guild.id,"panel:"+key);
+   const oldMessage = saved ? await channel.messages.fetch(saved.value).catch(()=>null) : null;
+   if (oldMessage) {
+    await oldMessage.edit(payload);
+    result.updated++;
+   } else {
+    const msg = await channel.send(payload);
+    db.prepare("INSERT INTO settings(guild_id,key,value) VALUES(?,?,?) ON CONFLICT(guild_id,key) DO UPDATE SET value=excluded.value").run(guild.id,"panel:"+key,msg.id);
+    result.published++;
+   }
+  } catch (error) {
+   result.failed.push({ channel:name, error:error.message });
+   log("Falha ao publicar painel", name, error.message);
+  }
  }
+ return result;
 }
 async function createTicket(guild,user,type,reason="Não informado") {
  const existingRow = db.prepare("SELECT channel_id FROM tickets WHERE guild_id=? AND opener_id=? AND status='open'").get(guild.id,user.id);
@@ -173,11 +187,20 @@ client.on(Events.InteractionCreate,async interaction=>{
    const row=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("aeth_undo_confirm").setLabel("Desfazer estrutura").setStyle(ButtonStyle.Danger),new ButtonBuilder().setCustomId("aeth_undo_cancel").setLabel("Cancelar").setStyle(ButtonStyle.Secondary));
    return interaction.reply({content:"⚠️ Remove somente os recursos registrados pelo setup AETH. Confirma?",components:[row],ephemeral:true});
   }
-  if(commandName==="setup"||commandName==="painel"){
+  if(commandName==="setup"){
    await interaction.deferReply({ephemeral:true});
-   const result=commandName==="setup"?await setupGuild(interaction.guild):null;
-   await publishPanels(interaction.guild);
-   return interaction.editReply(commandName==="setup"?`Estrutura criada/verificada. Cargos: ${result.roles}; categorias: ${result.categories}; canais: ${result.channels}. Painéis publicados automaticamente.`:"Painéis verificados e publicados.");
+   const result=await setupGuild(interaction.guild);
+   const panels=await publishPanels(interaction.guild);
+   const failures=result.failed.length+panels.failed.length;
+   const details=[...result.failed.map(x=>`• ${x.resource} ${x.name}: ${x.error}`),...panels.failed.map(x=>`• painel ${x.channel}: ${x.error}`)].slice(0,8);
+   const missing=panels.missing.length? `\\nCanais de painel não encontrados: ${panels.missing.join(", ")}.`:"";
+   const failureText=failures? `\\n\\n⚠️ ${failures} falha(s):\\n${details.join("\\n")}`:"\\n\\n✅ Nenhuma falha reportada.";
+   return interaction.editReply(`**Configuração AETH concluída.**\\nCargos criados: ${result.roles}\\nCategorias criadas: ${result.categories}\\nCanais criados: ${result.channels}\\nPainéis novos: ${panels.published}\\nPainéis atualizados: ${panels.updated}${missing}${failureText}`);
+  }
+  if(commandName==="painel"){
+   await interaction.deferReply({ephemeral:true});
+   const panels=await publishPanels(interaction.guild);
+   return interaction.editReply(`**Central de painéis AETH concluída.**\\nPainéis publicados: ${panels.published}\\nPainéis atualizados: ${panels.updated}\\nCanais não encontrados: ${panels.missing.length}\\nFalhas: ${panels.failed.length}${panels.failed.length?"\\n"+panels.failed.slice(0,5).map(x=>x.channel+": "+x.error).join("\\n"):""}`);
   }
   if(commandName==="ticket"){
    await interaction.deferReply({ephemeral:true});const result=await createTicket(interaction.guild,interaction.user,interaction.options.getString("tipo"));
