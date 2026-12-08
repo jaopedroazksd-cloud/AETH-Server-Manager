@@ -208,6 +208,17 @@ client.on(Events.InteractionCreate,async interaction=>{
    await interaction.channel.send({embeds:[embed]});
    return interaction.editReply("Mensagem oficial de boas-vindas da AETH publicada neste canal.");
   }
+  if(commandName==="booster"){
+   await interaction.deferReply({ephemeral:true});
+   const embed=new EmbedBuilder()
+    .setColor(config.brand.color)
+    .setTitle("💜・TORNE-SE UM BOOSTER AETH!")
+    .setDescription("Quer fazer parte do crescimento da **AETH ® | DIGITAL STUDIO** e ainda receber benefícios exclusivos?\\n\\nAo impulsionar nosso servidor, você demonstra seu apoio à comunidade e desbloqueia vantagens especiais como forma de agradecimento!\\n\\n━━━━━━━━━━━━━━━━━━━━\\n\\n**✦・VANTAGENS EXCLUSIVAS**\\n\\n୨୧ **💎 Cargo exclusivo de Booster**\\nTenha um cargo especial para destacar seu apoio à AETH.\\n\\n୨୧ **🌟 Reconhecimento especial**\\nGanhe destaque entre os membros da nossa comunidade.\\n\\n୨୧ **🔒 Acesso a espaços exclusivos**\\nTenha acesso aos canais reservados para boosters.\\n\\n୨୧ **🎁 Benefícios especiais**\\nParticipe de vantagens, ações e possíveis recompensas exclusivas para boosters.\\n\\n୨୧ **💬 Atendimento diferenciado**\\nReceba reconhecimento especial em nossos canais de atendimento.\\n\\n━━━━━━━━━━━━━━━━━━━━\\n\\n**🚀・COMO IMPULSIONAR?**\\n1. Acesse as configurações do servidor.\\n2. Entre na opção de impulsionamento.\\n3. Escolha seus impulsos disponíveis.\\n4. Impulsione a AETH e faça parte desse apoio!\\n\\n━━━━━━━━━━━━━━━━━━━━\\n\\n**💜 Seu apoio fortalece nossa comunidade.**\\n\\nCada impulso faz a diferença. Obrigado por acreditar e crescer junto com a AETH!")
+    .setImage("https://i.imgur.com/6ahmW8O.png")
+    .setFooter({text:"AETH ® | DIGITAL STUDIO • Sua confiança, nossa evolução."});
+   await interaction.channel.send({embeds:[embed]});
+   return interaction.editReply("Painel Seja Booster publicado neste canal.");
+  }
   if(commandName==="ticket"){
    await interaction.deferReply({ephemeral:true});const result=await createTicket(interaction.guild,interaction.user,interaction.options.getString("tipo"));
    return interaction.editReply(result.existed?`Você já possui um ticket: ${result.channel}`:`Atendimento aberto: ${result.channel}`);
