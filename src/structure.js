@@ -29,34 +29,52 @@ const CATEGORIES = [
 ];
 
 async function setupGuild(guild) {
-  const created = { roles: 0, categories: 0, channels: 0 };
+  const created = { roles: 0, categories: 0, channels: 0, failed: [] };
   const db = require("./db");
   const track = db.prepare("INSERT OR IGNORE INTO setup_resources (guild_id, resource_type, resource_id) VALUES (?, ?, ?)");
+  const reportFailure = (resource, name, error) => {
+    created.failed.push({ resource, name, error: error.message || String(error) });
+    console.error("[AETH setup]", resource, name, error);
+  };
+
   for (const def of ROLE_DEFS) {
     let role = guild.roles.cache.find(r => r.name === def.name);
-    if (!role) {
+    if (role) continue;
+    try {
       role = await guild.roles.create({ name: def.name, color: def.color, permissions: def.permissions, reason: "Estrutura automática AETH" });
-      created.roles++; track.run(guild.id, "role", role.id);
-    }
+      created.roles++;
+      track.run(guild.id, "role", role.id);
+    } catch (error) { reportFailure("cargo", def.name, error); }
   }
+
   const staffNames = ["👑 Fundador","🛡️ Administração","🔧 Moderação","🎧 Atendimento"];
   const staffRoles = staffNames.map(n => guild.roles.cache.find(r => r.name === n)).filter(Boolean);
   const everyone = guild.roles.everyone;
+
   for (const group of CATEGORIES) {
     let category = guild.channels.cache.find(c => c.type === ChannelType.GuildCategory && c.name === group.name);
     if (!category) {
-      const permissionOverwrites = group.staff ? [
-        { id: everyone.id, deny: [PermissionFlagsBits.ViewChannel] },
-        ...staffRoles.map(r => ({ id: r.id, allow: [PermissionFlagsBits.ViewChannel,PermissionFlagsBits.SendMessages,PermissionFlagsBits.ReadMessageHistory] }))
-      ] : [];
-      category = await guild.channels.create({ name: group.name, type: ChannelType.GuildCategory, permissionOverwrites });
-      created.categories++; track.run(guild.id, "category", category.id);
+      try {
+        const permissionOverwrites = group.staff ? [
+          { id: everyone.id, deny: [PermissionFlagsBits.ViewChannel] },
+          ...staffRoles.map(r => ({ id: r.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory] }))
+        ] : [];
+        category = await guild.channels.create({ name: group.name, type: ChannelType.GuildCategory, permissionOverwrites, reason: "Estrutura automática AETH" });
+        created.categories++;
+        track.run(guild.id, "category", category.id);
+      } catch (error) {
+        reportFailure("categoria", group.name, error);
+        continue;
+      }
     } else if (group.staff) {
-      await category.permissionOverwrites.set([
-        { id: everyone.id, deny: [PermissionFlagsBits.ViewChannel] },
-        ...staffRoles.map(r => ({ id: r.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory] }))
-      ], "Atualizar acesso da equipe AETH");
+      try {
+        await category.permissionOverwrites.set([
+          { id: everyone.id, deny: [PermissionFlagsBits.ViewChannel] },
+          ...staffRoles.map(r => ({ id: r.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory] }))
+        ], "Atualizar acesso da equipe AETH");
+      } catch (error) { reportFailure("permissões da categoria", group.name, error); }
     }
+
     for (const [name, kind] of group.channels) {
       const existingChannel = guild.channels.cache.find(c => c.parentId === category.id && c.name === name);
       const roleGate = {
@@ -76,12 +94,22 @@ async function setupGuild(guild) {
         { id: gatedRole.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory] },
         ...staffRoles.map(r => ({ id: r.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory] }))
       ] : undefined;
-      if (existingChannel) {
-        if (gatedRole) await existingChannel.permissionOverwrites.set(permissionOverwrites, "Aplicar acesso por nível de cliente AETH");
-        continue;
-      }
-      const channel = await guild.channels.create({ name, type: kind === "voice" ? ChannelType.GuildVoice : ChannelType.GuildText, parent: category.id, permissionOverwrites });
-      created.channels++; track.run(guild.id, "channel", channel.id);
+
+      try {
+        if (existingChannel) {
+          if (gatedRole) await existingChannel.permissionOverwrites.set(permissionOverwrites, "Aplicar acesso por nível de cliente AETH");
+          continue;
+        }
+        const channel = await guild.channels.create({
+          name,
+          type: kind === "voice" ? ChannelType.GuildVoice : ChannelType.GuildText,
+          parent: category.id,
+          permissionOverwrites,
+          reason: "Estrutura automática AETH"
+        });
+        created.channels++;
+        track.run(guild.id, "channel", channel.id);
+      } catch (error) { reportFailure("canal", name, error); }
     }
   }
   return created;
