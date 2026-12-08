@@ -193,14 +193,14 @@ client.on(Events.InteractionCreate,async interaction=>{
    const panels=await publishPanels(interaction.guild);
    const failures=result.failed.length+panels.failed.length;
    const details=[...result.failed.map(x=>`• ${x.resource} ${x.name}: ${x.error}`),...panels.failed.map(x=>`• painel ${x.channel}: ${x.error}`)].slice(0,8);
-   const missing=panels.missing.length? `\\nCanais de painel não encontrados: ${panels.missing.join(", ")}.`:"";
-   const failureText=failures? `\\n\\n⚠️ ${failures} falha(s):\\n${details.join("\\n")}`:"\\n\\n✅ Nenhuma falha reportada.";
-   return interaction.editReply(`**Configuração AETH concluída.**\\nCargos criados: ${result.roles}\\nCategorias criadas: ${result.categories}\\nCanais criados: ${result.channels}\\nPainéis novos: ${panels.published}\\nPainéis atualizados: ${panels.updated}${missing}${failureText}`);
+   const missing=panels.missing.length? `\nCanais de painel não encontrados: ${panels.missing.join(", ")}.`:"";
+   const failureText=failures? `\n\n⚠️ ${failures} falha(s):\n${details.join("\n")}`:"\n\n✅ Nenhuma falha reportada.";
+   return interaction.editReply(`**Configuração AETH concluída.**\nCargos criados: ${result.roles}\nCategorias criadas: ${result.categories}\nCanais criados: ${result.channels}\nPainéis novos: ${panels.published}\nPainéis atualizados: ${panels.updated}${missing}${failureText}`);
   }
   if(commandName==="painel"){
    await interaction.deferReply({ephemeral:true});
    const panels=await publishPanels(interaction.guild);
-   return interaction.editReply(`**Central de painéis AETH concluída.**\\nPainéis publicados: ${panels.published}\\nPainéis atualizados: ${panels.updated}\\nCanais não encontrados: ${panels.missing.length}\\nFalhas: ${panels.failed.length}${panels.failed.length?"\\n"+panels.failed.slice(0,5).map(x=>x.channel+": "+x.error).join("\\n"):""}`);
+   return interaction.editReply(`**Central de painéis AETH concluída.**\nPainéis publicados: ${panels.published}\nPainéis atualizados: ${panels.updated}\nCanais não encontrados: ${panels.missing.length}\nFalhas: ${panels.failed.length}${panels.failed.length?"\n"+panels.failed.slice(0,5).map(x=>x.channel+": "+x.error).join("\n"):""}`);
   }
   if(commandName==="ticket"){
    await interaction.deferReply({ephemeral:true});const result=await createTicket(interaction.guild,interaction.user,interaction.options.getString("tipo"));
