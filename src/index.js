@@ -4,7 +4,7 @@ const {
 } = require("discord.js");
 const config = require("./config");
 const db = require("./db");
-const { setupGuild, welcomeEmbed, rulesEmbed, servicesEmbed } = require("./structure");
+const { setupGuild, undoSetup, welcomeEmbed, rulesEmbed, servicesEmbed } = require("./structure");
 
 if (!config.token) {
   console.error("DISCORD_TOKEN não configurado. Adicione a variável no Railway.");
@@ -47,6 +47,13 @@ client.on(Events.GuildMemberAdd, async member => {
 client.on(Events.InteractionCreate, async interaction => {
   try {
     if (interaction.isButton()) {
+      if (interaction.customId === "aeth_undo_cancel") return interaction.update({ content: "Ação cancelada. Nada foi removido.", components: [] });
+      if (interaction.customId === "aeth_undo_confirm") {
+        if (!interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)) return interaction.update({ content: "Somente um administrador pode confirmar.", components: [] });
+        await interaction.update({ content: "Desfazendo a estrutura AETH registrada...", components: [] });
+        const removed = await undoSetup(interaction.guild);
+        return interaction.followUp({ content: `Concluído. Canais: ${removed.channel}; categorias: ${removed.category}; cargos: ${removed.role}; já ausentes/não removidos: ${removed.missing}.`, ephemeral: true });
+      }
       if (interaction.customId.startsWith("aeth_ticket:")) {
         await interaction.deferReply({ ephemeral: true });
         const type = interaction.customId.split(":")[1];
@@ -67,6 +74,13 @@ client.on(Events.InteractionCreate, async interaction => {
     if (!interaction.isChatInputCommand()) return;
     const { commandName } = interaction;
     if (commandName === "ping") return interaction.reply({ content: `Pong! ${client.ws.ping}ms`, ephemeral: true });
+    if (commandName === "undo") {
+      const row = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId("aeth_undo_confirm").setLabel("Sim, desfazer estrutura").setStyle(ButtonStyle.Danger),
+        new ButtonBuilder().setCustomId("aeth_undo_cancel").setLabel("Cancelar").setStyle(ButtonStyle.Secondary)
+      );
+      return interaction.reply({ content: "⚠️ **Atenção:** isso removerá somente os cargos, categorias e canais que o /setup desta versão criou e registrou. Recursos que já existiam antes não serão apagados. Confirma?", components: [row], ephemeral: true });
+    }
     if (commandName === "setup") {
       await interaction.deferReply({ ephemeral: true });
       const result = await setupGuild(interaction.guild);
