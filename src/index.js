@@ -10,7 +10,7 @@ const { setupGuild, undoSetup, welcomeEmbed, rulesEmbed, servicesEmbed } = requi
 if (!config.token) { console.error("DISCORD_TOKEN não configurado."); process.exit(1); }
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent] });
 const log = (...args) => console.log(new Date().toISOString(), ...args);
-const staffRoleNames = ["👑 Fundador","🛡️ Administração","🔧 Moderação","🎧 Atendimento"];
+const staffRoleNames = ["🪻・Fundador","🪷・Administração","🪽・Moderação","🎐・Atendimento"];
 
 function isStaff(member) {
  return member.permissions?.has(PermissionFlagsBits.ManageChannels) || staffRoleNames.some(n => member.roles?.cache?.some(r => r.name === n));
@@ -20,7 +20,7 @@ async function publishPanels(guild) {
  const definitions = [
   ["📜・regras", "rules", { embeds:[rulesEmbed()] }],
   ["🛍️・serviços", "services", { embeds:[servicesEmbed()] }],
-  ["📊・hierarquia-clientes", "customer-ranks", { embeds:[new EmbedBuilder().setColor(config.brand.color).setTitle("💎 Hierarquia de clientes AETH").setDescription("Os níveis reconhecem o relacionamento e o histórico de cada cliente. A equipe atualiza os cargos conforme as compras e a recorrência.\n\n💎 **Cliente Iniciante** — primeiro atendimento ou primeira compra.\n🥈 **Cliente Bronze** — cliente recorrente em evolução.\n🥇 **Cliente Prata** — histórico consistente de compras.\n🏆 **Cliente Ouro** — cliente frequente e de confiança.\n💠 **Cliente Diamante** — relacionamento premium.\n👑 **Cliente Fiel** — reconhecimento por fidelidade.\n💰 **Cliente Magnata** — nível especial para grandes clientes.\n\nCada nível possui seu espaço privado. O acesso é liberado automaticamente quando a equipe atribui o cargo correspondente.").setFooter({text:config.brand.footer})] }],
+  ["📊・hierarquia-clientes", "customer-ranks", { embeds:[new EmbedBuilder().setColor(config.brand.color).setTitle("✦ HIERARQUIA DE CLIENTES AETH").setDescription(`Os cargos abaixo representam a jornada e o relacionamento de cada cliente com a AETH.\n\n💌 ${roleMention("💌・Cliente Inicial")} — primeiro atendimento ou primeira compra.\n🪙 ${roleMention("🪙・Cliente Bronze")} — cliente recorrente em evolução.\n🩶 ${roleMention("🩶・Cliente Prata")} — histórico consistente de compras.\n🌟 ${roleMention("🌟・Cliente Ouro")} — cliente frequente e de confiança.\n💎 ${roleMention("💎・Cliente Diamante")} — relacionamento premium.\n🫧 ${roleMention("🫧・Cliente Fiel")} — reconhecimento por fidelidade.\n💠 ${roleMention("💠・Cliente Magnata")} — nível especial para grandes clientes.\n\n**Como funciona?**\nA equipe atribui o cargo conforme o histórico do cliente. Cada nível possui um espaço privado correspondente.`).setFooter({text:config.brand.footer})] }],
   ["🎫・abrir-ticket", "tickets", { embeds:[new EmbedBuilder().setColor(config.brand.color).setTitle("🎫 Central de Atendimento AETH").setDescription("Precisa de ajuda? Escolha uma categoria abaixo.\n\n> 🔒 Um canal privado será criado automaticamente.\n> 🧑‍💻 Nossa equipe poderá assumir seu atendimento.\n> ⭐ Ao finalizar, você poderá avaliar a experiência.\n\n**Categorias disponíveis**\n• Suporte técnico\n• Compras e pedidos\n• Orçamentos\n• Denúncias\n• Parcerias").setFooter({text:config.brand.footer})], components:[new ActionRowBuilder().addComponents(
    new ButtonBuilder().setCustomId("aeth_ticket:suporte").setLabel("Suporte").setEmoji("🛠️").setStyle(ButtonStyle.Primary),
    new ButtonBuilder().setCustomId("aeth_ticket:compra").setLabel("Compras").setEmoji("🛒").setStyle(ButtonStyle.Success),
@@ -134,7 +134,7 @@ client.once(Events.ClientReady, async ready=>{
  }
 });
 client.on(Events.GuildMemberAdd,async member=>{
- try{const ch=await getChannel(member.guild,"👋・boas-vindas");if(ch)await ch.send({embeds:[welcomeEmbed(member)]});const role=member.guild.roles.cache.find(r=>r.name==="👤 Membro");if(role)await member.roles.add(role);}catch(e){log("Erro boas-vindas",e.message);}
+ try{const ch=await getChannel(member.guild,"👋・boas-vindas");if(ch)await ch.send({embeds:[welcomeEmbed(member)]});const role=member.guild.roles.cache.find(r=>r.name==="🕊️・Membro");if(role)await member.roles.add(role);}catch(e){log("Erro boas-vindas",e.message);}
 });
 client.on(Events.InteractionCreate,async interaction=>{
  try{
