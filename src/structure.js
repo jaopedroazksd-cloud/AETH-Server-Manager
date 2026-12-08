@@ -2,20 +2,20 @@ const { ChannelType, PermissionFlagsBits, EmbedBuilder } = require("discord.js")
 const { brand } = require("./config");
 
 const ROLE_DEFS = [
-  { name: "👑 Fundador", color: 0xA855F7, permissions: [PermissionFlagsBits.Administrator] },
-  { name: "🛡️ Administração", color: 0x8B35FF, permissions: [PermissionFlagsBits.ManageGuild, PermissionFlagsBits.ManageChannels, PermissionFlagsBits.ManageRoles, PermissionFlagsBits.ManageMessages, PermissionFlagsBits.BanMembers, PermissionFlagsBits.KickMembers, PermissionFlagsBits.ModerateMembers] },
-  { name: "🔧 Moderação", color: 0x6D28D9, permissions: [PermissionFlagsBits.ManageMessages, PermissionFlagsBits.KickMembers, PermissionFlagsBits.ModerateMembers] },
-  { name: "🎧 Atendimento", color: 0x9333EA, permissions: [PermissionFlagsBits.ManageMessages] },
-  { name: "💎 Cliente Iniciante", color: 0xC4B5FD, permissions: [] },
-  { name: "🥈 Cliente Bronze", color: 0xB6A08A, permissions: [] },
-  { name: "🥇 Cliente Prata", color: 0xCBD5E1, permissions: [] },
-  { name: "🏆 Cliente Ouro", color: 0xFBBF24, permissions: [] },
-  { name: "💠 Cliente Diamante", color: 0x67E8F9, permissions: [] },
-  { name: "👑 Cliente Fiel", color: 0xD8B4FE, permissions: [] },
-  { name: "💰 Cliente Magnata", color: 0xF0ABFC, permissions: [] },
-  { name: "🚀 Booster", color: 0xF472B6, permissions: [] },
-  { name: "🤝 Parceiro", color: 0xA78BFA, permissions: [] },
-  { name: "👤 Membro", color: 0x9CA3AF, permissions: [] }
+  { name: "🪻・Fundador", color: 0xA855F7, permissions: [PermissionFlagsBits.Administrator] },
+  { name: "🪷・Administração", color: 0x8B35FF, permissions: [PermissionFlagsBits.ManageGuild, PermissionFlagsBits.ManageChannels, PermissionFlagsBits.ManageRoles, PermissionFlagsBits.ManageMessages, PermissionFlagsBits.BanMembers, PermissionFlagsBits.KickMembers, PermissionFlagsBits.ModerateMembers] },
+  { name: "🪽・Moderação", color: 0x6D28D9, permissions: [PermissionFlagsBits.ManageMessages, PermissionFlagsBits.KickMembers, PermissionFlagsBits.ModerateMembers] },
+  { name: "🎐・Atendimento", color: 0x9333EA, permissions: [PermissionFlagsBits.ManageMessages] },
+  { name: "💌・Cliente Inicial", color: 0xC4B5FD, permissions: [] },
+  { name: "🪙・Cliente Bronze", color: 0xB6A08A, permissions: [] },
+  { name: "🩶・Cliente Prata", color: 0xCBD5E1, permissions: [] },
+  { name: "🌟・Cliente Ouro", color: 0xFBBF24, permissions: [] },
+  { name: "💎・Cliente Diamante", color: 0x67E8F9, permissions: [] },
+  { name: "🫧・Cliente Fiel", color: 0xD8B4FE, permissions: [] },
+  { name: "💠・Cliente Magnata", color: 0xF0ABFC, permissions: [] },
+  { name: "🪄・Booster", color: 0xF472B6, permissions: [] },
+  { name: "🪞・Parceiro", color: 0xA78BFA, permissions: [] },
+  { name: "🕊️・Membro", color: 0x9CA3AF, permissions: [] }
 ];
 
 const CATEGORIES = [
@@ -47,7 +47,7 @@ async function setupGuild(guild) {
     } catch (error) { reportFailure("cargo", def.name, error); }
   }
 
-  const staffNames = ["👑 Fundador","🛡️ Administração","🔧 Moderação","🎧 Atendimento"];
+  const staffNames = ["🪻・Fundador","🪷・Administração","🪽・Moderação","🎐・Atendimento"];
   const staffRoles = staffNames.map(n => guild.roles.cache.find(r => r.name === n)).filter(Boolean);
   const everyone = guild.roles.everyone;
 
@@ -78,15 +78,15 @@ async function setupGuild(guild) {
     for (const [name, kind] of group.channels) {
       const existingChannel = guild.channels.cache.find(c => c.parentId === category.id && c.name === name);
       const roleGate = {
-        "💎・cliente-iniciante": "💎 Cliente Iniciante",
-        "🥈・cliente-bronze": "🥈 Cliente Bronze",
-        "🥇・cliente-prata": "🥇 Cliente Prata",
-        "🏆・cliente-ouro": "🏆 Cliente Ouro",
-        "💠・cliente-diamante": "💠 Cliente Diamante",
-        "👑・cliente-fiel": "👑 Cliente Fiel",
-        "💰・cliente-magnata": "💰 Cliente Magnata",
-        "🚀・área-booster": "🚀 Booster",
-        "🎁・benefícios-booster": "🚀 Booster"
+        "💎・cliente-iniciante": "💌・Cliente Inicial",
+        "🥈・cliente-bronze": "🪙・Cliente Bronze",
+        "🥇・cliente-prata": "🩶・Cliente Prata",
+        "🏆・cliente-ouro": "🌟・Cliente Ouro",
+        "💠・cliente-diamante": "💎・Cliente Diamante",
+        "👑・cliente-fiel": "🫧・Cliente Fiel",
+        "💰・cliente-magnata": "💠・Cliente Magnata",
+        "🚀・área-booster": "🪄・Booster",
+        "🎁・benefícios-booster": "🪄・Booster"
       };
       const gatedRole = roleGate[name] && guild.roles.cache.find(r => r.name === roleGate[name]);
       const permissionOverwrites = gatedRole ? [
@@ -141,7 +141,7 @@ function welcomeEmbed(member) {
     .setTitle("AETH ® | Digital Studio")
     .setDescription(`Olá, <@${member?.id || ""}>! Seja muito bem-vindo(a) à **AETH ® | Digital Studio**.\n\nEsperamos que você encontre o melhor produto para o seu servidor!\n\n- Leia nossos termos e fique por dentro das regras: **#📜・regras**\n\n✨ Aproveite sua estadia e faça parte da **AETH ® | Digital Studio**.`)
     .setImage("https://i.imgur.com/lwiBa0B.png")
-    .setFooter({ text: "AETH ® | Digital Studio" });
+    .setFooter({ text: "AETH ® | DIGITAL STUDIO  •  Seja bem-vindo(a)" });
 }
 function rulesEmbed() {
   return new EmbedBuilder().setColor(brand.color).setTitle("📜 Regras oficiais").setDescription("**01. Respeito** — trate todos com educação.\n**02. Segurança** — proibidos links maliciosos, golpes e tentativas de fraude.\n**03. Organização** — sem spam, flood ou divulgação não autorizada.\n**04. Atendimento** — negociações e suporte pelos canais oficiais.\n**05. Equipe** — respeite as orientações da staff.\n**06. Privacidade** — não divulgue dados pessoais.").setFooter({ text: brand.footer });
