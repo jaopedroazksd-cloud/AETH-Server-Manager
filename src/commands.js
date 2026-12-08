@@ -5,6 +5,7 @@ module.exports = [
   new SlashCommandBuilder().setName("undo").setDescription("Desfaz a estrutura criada pelo /setup (com confirmação)").setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
   new SlashCommandBuilder().setName("painel").setDescription("Publica os painéis oficiais da AETH").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
   new SlashCommandBuilder().setName("boas-vindas").setDescription("Publica a mensagem oficial de boas-vindas da AETH").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+  new SlashCommandBuilder().setName("booster").setDescription("Publica o painel Seja Booster da AETH").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
   new SlashCommandBuilder().setName("ticket").setDescription("Abre um atendimento privado").addStringOption(o => o.setName("tipo").setDescription("Tipo de atendimento").setRequired(true).addChoices(
     { name: "Suporte", value: "suporte" }, { name: "Compra", value: "compra" }, { name: "Orçamento", value: "orcamento" }, { name: "Denúncia", value: "denuncia" }, { name: "Parceria", value: "parceria" }
   )),
