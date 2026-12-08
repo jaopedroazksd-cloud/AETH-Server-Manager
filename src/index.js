@@ -134,7 +134,7 @@ client.once(Events.ClientReady, async ready=>{
  }
 });
 client.on(Events.GuildMemberAdd,async member=>{
- try{const ch=await getChannel(member.guild,"👋・boas-vindas");if(ch)await ch.send({content:`Bem-vindo(a), ${member}! 💜`,embeds:[welcomeEmbed()]});const role=member.guild.roles.cache.find(r=>r.name==="👤 Membro");if(role)await member.roles.add(role);}catch(e){log("Erro boas-vindas",e.message);}
+ try{const ch=await getChannel(member.guild,"👋・boas-vindas");if(ch)await ch.send({embeds:[welcomeEmbed(member)]});const role=member.guild.roles.cache.find(r=>r.name==="👤 Membro");if(role)await member.roles.add(role);}catch(e){log("Erro boas-vindas",e.message);}
 });
 client.on(Events.InteractionCreate,async interaction=>{
  try{
@@ -201,6 +201,12 @@ client.on(Events.InteractionCreate,async interaction=>{
    await interaction.deferReply({ephemeral:true});
    const panels=await publishPanels(interaction.guild);
    return interaction.editReply(`**Central de painéis AETH concluída.**\nPainéis publicados: ${panels.published}\nPainéis atualizados: ${panels.updated}\nCanais não encontrados: ${panels.missing.length}\nFalhas: ${panels.failed.length}${panels.failed.length?"\n"+panels.failed.slice(0,5).map(x=>x.channel+": "+x.error).join("\n"):""}`);
+  }
+  if(commandName==="boas-vindas"){
+   await interaction.deferReply({ephemeral:true});
+   const embed=welcomeEmbed({id:interaction.user.id,user:interaction.user});
+   await interaction.channel.send({embeds:[embed]});
+   return interaction.editReply("Mensagem oficial de boas-vindas da AETH publicada neste canal.");
   }
   if(commandName==="ticket"){
    await interaction.deferReply({ephemeral:true});const result=await createTicket(interaction.guild,interaction.user,interaction.options.getString("tipo"));
