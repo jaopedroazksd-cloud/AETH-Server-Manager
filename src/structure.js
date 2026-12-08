@@ -134,8 +134,14 @@ async function undoSetup(guild) {
   return removed;
 }
 
-function welcomeEmbed() {
-  return new EmbedBuilder().setColor(brand.color).setTitle("✦ Bem-vindo à AETH").setDescription("Tecnologia, criatividade e soluções digitais em um só lugar.\n\nLeia as regras, conheça nossos serviços e abra um ticket para atendimento.").setFooter({ text: brand.footer });
+function welcomeEmbed(member) {
+  const name = member?.user?.username || "novo membro";
+  return new EmbedBuilder()
+    .setColor(0x8B35FF)
+    .setTitle("AETH ® | Digital Studio")
+    .setDescription(`Olá, <@${member?.id || ""}>! Seja muito bem-vindo(a) à **AETH ® | Digital Studio**.\n\nEsperamos que você encontre o melhor produto para o seu servidor!\n\n- Leia nossos termos e fique por dentro das regras: **#📜・regras**\n\n✨ Aproveite sua estadia e faça parte da **AETH ® | Digital Studio**.`)
+    .setImage("https://i.imgur.com/lwiBa0B.png")
+    .setFooter({ text: "AETH ® | Digital Studio" });
 }
 function rulesEmbed() {
   return new EmbedBuilder().setColor(brand.color).setTitle("📜 Regras oficiais").setDescription("**01. Respeito** — trate todos com educação.\n**02. Segurança** — proibidos links maliciosos, golpes e tentativas de fraude.\n**03. Organização** — sem spam, flood ou divulgação não autorizada.\n**04. Atendimento** — negociações e suporte pelos canais oficiais.\n**05. Equipe** — respeite as orientações da staff.\n**06. Privacidade** — não divulgue dados pessoais.").setFooter({ text: brand.footer });
