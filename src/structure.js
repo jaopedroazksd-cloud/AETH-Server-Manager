@@ -135,11 +135,10 @@ async function undoSetup(guild) {
 }
 
 function welcomeEmbed(member) {
-  const name = member?.user?.username || "novo membro";
   return new EmbedBuilder()
     .setColor(0x8B35FF)
-    .setTitle("AETH ® | Digital Studio")
-    .setDescription(`Olá, <@${member?.id || ""}>! Seja muito bem-vindo(a) à **AETH ® | Digital Studio**.\n\nEsperamos que você encontre o melhor produto para o seu servidor!\n\n- Leia nossos termos e fique por dentro das regras: **#📜・regras**\n\n✨ Aproveite sua estadia e faça parte da **AETH ® | Digital Studio**.`)
+    .setTitle("✦ AETH ® | DIGITAL STUDIO")
+    .setDescription(`**Olá, <@${member?.id || ""}>! Seja muito bem-vindo(a)!**\n\nÉ um prazer ter você na **AETH ® | Digital Studio**.\n\nEsperamos que encontre aqui as soluções ideais para o seu servidor.\n\n୨୧ **Antes de começar:**\nLeia nossos termos e confira as diretrizes em **#📜・regras**.\n\n> ✨ Aproveite sua estadia, conheça nossos serviços e conte com a nossa equipe!`)
     .setImage("https://i.imgur.com/lwiBa0B.png")
     .setFooter({ text: "AETH ® | DIGITAL STUDIO  •  Seja bem-vindo(a)" });
 }
