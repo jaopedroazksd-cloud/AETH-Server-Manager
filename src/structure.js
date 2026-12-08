@@ -25,10 +25,16 @@ async function ensureRole(guild, def) {
 
 async function setupGuild(guild) {
   const created = { roles: 0, categories: 0, channels: 0 };
+  const db = require("./db");
+  const track = db.prepare("INSERT OR IGNORE INTO setup_resources (guild_id, resource_type, resource_id) VALUES (?, ?, ?)");
   for (const def of ROLE_DEFS) {
     const existed = guild.roles.cache.some(r => r.name === def.name);
     await ensureRole(guild, def);
-    if (!existed) created.roles++;
+    if (!existed) {
+      created.roles++;
+      const role = guild.roles.cache.find(r => r.name === def.name);
+      track.run(guild.id, "role", role.id);
+    }
   }
   const staffRole = guild.roles.cache.find(r => r.name === "🛡️ Administração");
   const modRole = guild.roles.cache.find(r => r.name === "🔧 Moderação");
@@ -46,16 +52,41 @@ async function setupGuild(guild) {
         ] : []
       });
       created.categories++;
+      track.run(guild.id, "category", category.id);
     }
     for (const [name, kind] of group.channels) {
       const type = kind === "voice" ? ChannelType.GuildVoice : ChannelType.GuildText;
       const exists = guild.channels.cache.some(c => c.parentId === category.id && c.name === name);
       if (exists) continue;
-      await guild.channels.create({ name, type, parent: category.id });
+      const channel = await guild.channels.create({ name, type, parent: category.id });
       created.channels++;
+      track.run(guild.id, "channel", channel.id);
     }
   }
   return created;
+}
+
+async function undoSetup(guild) {
+  const db = require("./db");
+  const resources = db.prepare("SELECT resource_type, resource_id FROM setup_resources WHERE guild_id = ? ORDER BY CASE resource_type WHEN 'channel' THEN 1 WHEN 'category' THEN 2 WHEN 'role' THEN 3 ELSE 4 END, id DESC").all(guild.id);
+  const removed = { channel: 0, category: 0, role: 0, missing: 0 };
+  for (const item of resources) {
+    try {
+      if (item.resource_type === "role") {
+        const role = await guild.roles.fetch(item.resource_id).catch(() => null);
+        if (role && role.editable) { await role.delete("Desfazer configuração AETH"); removed.role++; }
+        else removed.missing++;
+      } else {
+        const channel = await guild.channels.fetch(item.resource_id).catch(() => null);
+        if (channel) { await channel.delete("Desfazer configuração AETH"); removed[item.resource_type]++; }
+        else removed.missing++;
+      }
+    } catch (error) {
+      console.error("Não foi possível remover recurso AETH", item.resource_id, error.message);
+    }
+  }
+  db.prepare("DELETE FROM setup_resources WHERE guild_id = ?").run(guild.id);
+  return removed;
 }
 
 function welcomeEmbed() {
@@ -68,4 +99,4 @@ function servicesEmbed() {
   return new EmbedBuilder().setColor(brand.color).setTitle("💎 Serviços AETH").setDescription("**Bots personalizados**\nSistemas, automações e integrações para Discord.\n\n**Sites e dashboards**\nProjetos modernos e painéis administrativos.\n\n**Design digital**\nBanners, identidades visuais e templates.\n\nUse o painel de tickets para solicitar um orçamento.").setFooter({ text: brand.footer });
 }
 
-module.exports = { setupGuild, welcomeEmbed, rulesEmbed, servicesEmbed };
+module.exports = { setupGuild, undoSetup, welcomeEmbed, rulesEmbed, servicesEmbed };
