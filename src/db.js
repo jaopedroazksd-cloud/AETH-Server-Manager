@@ -25,6 +25,12 @@ db.exec(`
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     closed_at TEXT
   );
+  CREATE TABLE IF NOT EXISTS setup_resources (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id TEXT NOT NULL,
+    resource_type TEXT NOT NULL,
+    resource_id TEXT NOT NULL UNIQUE
+  );
   CREATE TABLE IF NOT EXISTS settings (
     guild_id TEXT NOT NULL,
     key TEXT NOT NULL,
