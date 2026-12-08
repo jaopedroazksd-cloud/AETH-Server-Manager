@@ -24,6 +24,7 @@ const CATEGORIES = [
   { name: "✦ AETH・CLIENTES", channels: [["👥・clientes","text"],["📊・hierarquia-clientes","text"],["💎・cliente-iniciante","text"],["🥈・cliente-bronze","text"],["🥇・cliente-prata","text"],["🏆・cliente-ouro","text"],["💠・cliente-diamante","text"],["👑・cliente-fiel","text"],["💰・cliente-magnata","text"]] },
   { name: "✦ AETH・BOOSTERS", channels: [["🚀・área-booster","text"],["🎁・benefícios-booster","text"]] },
   { name: "✦ AETH・COMUNIDADE", channels: [["💬・chat-geral","text"],["🤝・parcerias","text"],["📸・divulgação","text"],["💡・sugestões","text"],["🔊・Sala Geral","voice"]] },
+  { name: "✦ AETH・TICKETS", staff: false, channels: [["📂・tickets-abertos","text"]] },
   { name: "✦ AETH・EQUIPE", staff: true, channels: [["🔒・chat-staff","text"],["📋・relatórios","text"],["🚨・logs","text"],["🎟️・tickets-staff","text"],["⭐・feedback-staff","text"],["📁・transcripts","text"]] }
 ];
 
@@ -53,7 +54,24 @@ async function setupGuild(guild) {
     }
     for (const [name, kind] of group.channels) {
       if (guild.channels.cache.some(c => c.parentId === category.id && c.name === name)) continue;
-      const channel = await guild.channels.create({ name, type: kind === "voice" ? ChannelType.GuildVoice : ChannelType.GuildText, parent: category.id });
+      const roleGate = {
+        "💎・cliente-iniciante": "💎 Cliente Iniciante",
+        "🥈・cliente-bronze": "🥈 Cliente Bronze",
+        "🥇・cliente-prata": "🥇 Cliente Prata",
+        "🏆・cliente-ouro": "🏆 Cliente Ouro",
+        "💠・cliente-diamante": "💠 Cliente Diamante",
+        "👑・cliente-fiel": "👑 Cliente Fiel",
+        "💰・cliente-magnata": "💰 Cliente Magnata",
+        "🚀・área-booster": "🚀 Booster",
+        "🎁・benefícios-booster": "🚀 Booster"
+      };
+      const gatedRole = roleGate[name] && guild.roles.cache.find(r => r.name === roleGate[name]);
+      const permissionOverwrites = gatedRole ? [
+        { id: everyone.id, deny: [PermissionFlagsBits.ViewChannel] },
+        { id: gatedRole.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory] },
+        ...staffRoles.map(r => ({ id: r.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory] }))
+      ] : undefined;
+      const channel = await guild.channels.create({ name, type: kind === "voice" ? ChannelType.GuildVoice : ChannelType.GuildText, parent: category.id, permissionOverwrites });
       created.channels++; track.run(guild.id, "channel", channel.id);
     }
   }
