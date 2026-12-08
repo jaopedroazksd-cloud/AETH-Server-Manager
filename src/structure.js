@@ -71,6 +71,10 @@ async function setupGuild(guild) {
         { id: gatedRole.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory] },
         ...staffRoles.map(r => ({ id: r.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory] }))
       ] : undefined;
+      if (existingChannel) {
+        if (gatedRole) await existingChannel.permissionOverwrites.set(permissionOverwrites, "Aplicar acesso por nível de cliente AETH");
+        continue;
+      }
       const channel = await guild.channels.create({ name, type: kind === "voice" ? ChannelType.GuildVoice : ChannelType.GuildText, parent: category.id, permissionOverwrites });
       created.channels++; track.run(guild.id, "channel", channel.id);
     }
